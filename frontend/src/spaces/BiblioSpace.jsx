@@ -2,6 +2,7 @@
 // spaces/BiblioSpace.jsx — Espace BIBLIOTHÉCAIRE
 // Menu : Vue d'ensemble | Catalogue | Inventaire | Lectures & visites (ajout)
 // ============================================================
+import { StatsBiblio } from '../modules/TableauBord.jsx' ;
 import { Routes, Route } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
 import VueEnsemble from '../modules/VueEnsemble.jsx';
@@ -21,7 +22,7 @@ export default function BiblioSpace() {
   return (
     <Routes>
       <Route element={<AppShell menu={MENU} recherchePath="/biblio/catalogue" cloche={{ cle: 'reservations_actives', to: '/biblio/lectures?sous=reservations', label: 'Réservations actives' }} />}>
-        <Route index element={<VueEnsemble titre="Vue d'ensemble" sous="Le centre aujourd'hui." cartes={BIBLIO_CARTES({ catalogue: '/biblio/catalogue', inventaire: '/biblio/inventaire', pointage: '/biblio/lectures?sous=pointage', lectures: '/biblio/lectures?sous=lectures', reservations: '/biblio/lectures?sous=reservations' })} />} />
+        <Route index element={<VueEnsemble titre="Vue d'ensemble" sous="Le centre aujourd'hui." cartes={BIBLIO_CARTES({ catalogue: '/biblio/catalogue', inventaire: '/biblio/inventaire', pointage: '/biblio/lectures?sous=pointage', lectures: '/biblio/lectures?sous=lectures', reservations: '/biblio/lectures?sous=reservations' })} enfants={<StatsBiblio />} />} />
         <Route path="catalogue" element={<CatalogueGestion />} />
         <Route path="inventaire" element={<Inventaire />} />
         <Route path="lectures" element={<LecturesVisites />} />

@@ -2,6 +2,7 @@
 // spaces/GestionSpace.jsx — Espace GESTIONNAIRE
 // Menu : Vue d'ensemble | Membres | Cotisations | Inscriptions | Relances & rappels
 // ============================================================
+import { StatsGestion } from '../modules/TableauBord.jsx';
 import { Routes, Route } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
 import VueEnsemble from '../modules/VueEnsemble.jsx';
@@ -20,11 +21,39 @@ const MENU = [
 ];
 
 export default function GestionSpace() {
-  const cartes = FINANCE_CARTES({ membres: '/gestion/membres', cotisations: '/gestion/cotisations', inscriptions: '/gestion/inscriptions', relances: '/gestion/relances' });
+  const cartes = FINANCE_CARTES({
+    membres: '/gestion/membres',
+    cotisations: '/gestion/cotisations',
+    inscriptions: '/gestion/inscriptions',
+    relances: '/gestion/relances',
+  });
+
   return (
     <Routes>
-      <Route element={<AppShell menu={MENU} recherchePath="/gestion/membres" cloche={{ cle: 'inscriptions_attente', to: '/gestion/inscriptions', label: 'Inscriptions en attente' }} />}>
-        <Route index element={<VueEnsemble titre="Vue d'ensemble" sous="Membres et cotisations." cartes={cartes} />} />
+      <Route
+        element={
+          <AppShell
+            menu={MENU}
+            recherchePath="/gestion/membres"
+            cloche={{
+              cle: 'inscriptions_attente',
+              to: '/gestion/inscriptions',
+              label: 'Inscriptions en attente',
+            }}
+          />
+        }
+      >
+        <Route
+          index
+          element={
+            <VueEnsemble
+              titre="Vue d'ensemble"
+              sous="Membres et cotisations."
+              cartes={cartes}
+              enfants={<StatsGestion />}
+            />
+          }
+        />
         <Route path="membres" element={<Membres />} />
         <Route path="cotisations" element={<Cotisations />} />
         <Route path="inscriptions" element={<Inscriptions />} />

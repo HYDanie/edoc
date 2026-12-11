@@ -3,6 +3,7 @@
 // Menu : Mon espace | Ma carte | Mes lectures | Mon historique | Cotisation | Catalogue
 // Toutes les données viennent de /api/moi/* (uniquement celles du membre connecté).
 // ============================================================
+import { StatsMembre } from '../modules/TableauBord.jsx';
 import { useState } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import http from '../api/http.js';
@@ -64,6 +65,7 @@ function MonEspace() {
         </ul>
       </Carte>
       <MonCompte />
+      <StatsMembre />
     </>
   );
 }

@@ -4,6 +4,7 @@
 // "Bibliothèque" et "Finances" REGROUPENT les écrans du Bibliothécaire et du
 // Gestionnaire sous forme d'onglets cliquables, SANS quitter l'espace Admin.
 // ============================================================
+import { StatsBiblio, StatsGestion } from '../modules/TableauBord.jsx';
 import { Routes, Route } from 'react-router-dom';
 import AppShell from '../components/AppShell.jsx';
 import { SectionTabs } from '../components/ui.jsx';
@@ -42,31 +43,112 @@ const cartesAccueil = [
 export default function AdminSpace() {
   return (
     <Routes>
-      <Route element={<AppShell menu={MENU} recherchePath="/admin/bibliotheque?tab=catalogue" cloche={{ cle: 'inscriptions_attente', to: '/admin/finances?tab=inscriptions', label: 'Inscriptions en attente' }} />}>
-        <Route index element={<VueEnsemble titre="Vue d'ensemble" sous="Activité globale du centre en temps réel." cartes={cartesAccueil}
-          enfants={<AccesRapide liens={[{ to: '/admin/membres', label: 'Gérer les membres' }, { to: '/admin/bibliotheque?tab=lectures&sous=pointage', label: 'Pointage' }, { to: '/admin/finances?tab=cotisations', label: 'Encaisser une cotisation' }, { to: '/admin/rapports', label: 'Voir les rapports' }]} />} />} />
+      <Route
+        element={
+          <AppShell
+            menu={MENU}
+            recherchePath="/admin/bibliotheque?tab=catalogue"
+            cloche={{ cle: 'inscriptions_attente', to: '/admin/finances?tab=inscriptions', label: 'Inscriptions en attente' }}
+          />
+        }
+      >
+        <Route
+          index
+          element={
+            <VueEnsemble
+              titre="Vue d'ensemble"
+              sous="Activité globale du centre en temps réel."
+              cartes={cartesAccueil}
+              enfants={
+                <>
+                  <StatsBiblio />
+                  <StatsGestion />
+                  <AccesRapide
+                    liens={[
+                      { to: '/admin/membres', label: 'Gérer les membres' },
+                      { to: '/admin/bibliotheque?tab=lectures&sous=pointage', label: 'Pointage' },
+                      { to: '/admin/finances?tab=cotisations', label: 'Encaisser une cotisation' },
+                      { to: '/admin/rapports', label: 'Voir les rapports' },
+                    ]}
+                  />
+                </>
+              }
+            />
+          }
+        />
         <Route path="rapports" element={<Rapports />} />
         <Route path="membres" element={<Membres />} />
-        <Route path="bibliotheque" element={
-          <>
-            <div className="entete-page"><div><h1>Bibliothèque</h1><p>Toutes les fonctions du bibliothécaire.</p></div></div>
-            <SectionTabs onglets={[
-              { cle: 'apercu', label: "Vue d'ensemble", element: <VueEnsemble cartes={BIBLIO_CARTES({ catalogue: '/admin/bibliotheque?tab=catalogue', inventaire: '/admin/bibliotheque?tab=inventaire', pointage: '/admin/bibliotheque?tab=lectures&sous=pointage', lectures: '/admin/bibliotheque?tab=lectures&sous=lectures', reservations: '/admin/bibliotheque?tab=lectures&sous=reservations' })} /> },
-              { cle: 'catalogue', label: 'Catalogue', element: <CatalogueGestion /> },
-              { cle: 'inventaire', label: 'Inventaire', element: <Inventaire /> },
-              { cle: 'lectures', label: 'Lectures & visites', element: <LecturesVisites /> },
-            ]} />
-          </>} />
-        <Route path="finances" element={
-          <>
-            <div className="entete-page"><div><h1>Finances</h1><p>Toutes les fonctions du gestionnaire.</p></div></div>
-            <SectionTabs onglets={[
-              { cle: 'apercu', label: "Vue d'ensemble", element: <VueEnsemble cartes={FINANCE_CARTES({ membres: '/admin/membres', cotisations: '/admin/finances?tab=cotisations', inscriptions: '/admin/finances?tab=inscriptions', relances: '/admin/finances?tab=relances' })} /> },
-              { cle: 'cotisations', label: 'Cotisations', element: <Cotisations /> },
-              { cle: 'inscriptions', label: 'Inscriptions', element: <Inscriptions /> },
-              { cle: 'relances', label: 'Relances & rappels', element: <Relances /> },
-            ]} />
-          </>} />
+        <Route
+          path="bibliotheque"
+          element={
+            <>
+              <div className="entete-page">
+                <div>
+                  <h1>Bibliothèque</h1>
+                  <p>Toutes les fonctions du bibliothécaire.</p>
+                </div>
+              </div>
+              <SectionTabs
+                onglets={[
+                  {
+                    cle: 'apercu',
+                    label: "Vue d'ensemble",
+                    element: (
+                      <VueEnsemble
+                        cartes={BIBLIO_CARTES({
+                          catalogue: '/admin/bibliotheque?tab=catalogue',
+                          inventaire: '/admin/bibliotheque?tab=inventaire',
+                          pointage: '/admin/bibliotheque?tab=lectures&sous=pointage',
+                          lectures: '/admin/bibliotheque?tab=lectures&sous=lectures',
+                          reservations: '/admin/bibliotheque?tab=lectures&sous=reservations',
+                        })}
+                        enfants={<StatsBiblio />}
+                      />
+                    ),
+                  },
+                  { cle: 'catalogue', label: 'Catalogue', element: <CatalogueGestion /> },
+                  { cle: 'inventaire', label: 'Inventaire', element: <Inventaire /> },
+                  { cle: 'lectures', label: 'Lectures & visites', element: <LecturesVisites /> },
+                ]}
+              />
+            </>
+          }
+        />
+        <Route
+          path="finances"
+          element={
+            <>
+              <div className="entete-page">
+                <div>
+                  <h1>Finances</h1>
+                  <p>Toutes les fonctions du gestionnaire.</p>
+                </div>
+              </div>
+              <SectionTabs
+                onglets={[
+                  {
+                    cle: 'apercu',
+                    label: "Vue d'ensemble",
+                    element: (
+                      <VueEnsemble
+                        cartes={FINANCE_CARTES({
+                          membres: '/admin/membres',
+                          cotisations: '/admin/finances?tab=cotisations',
+                          inscriptions: '/admin/finances?tab=inscriptions',
+                          relances: '/admin/finances?tab=relances',
+                        })}
+                        enfants={<StatsGestion />}
+                      />
+                    ),
+                  },
+                  { cle: 'cotisations', label: 'Cotisations', element: <Cotisations /> },
+                  { cle: 'inscriptions', label: 'Inscriptions', element: <Inscriptions /> },
+                  { cle: 'relances', label: 'Relances & rappels', element: <Relances /> },
+                ]}
+              />
+            </>
+          }
+        />
         <Route path="parametres" element={<Parametres />} />
       </Route>
     </Routes>

@@ -60,8 +60,8 @@ app.use('/api/lectures', require('./routes/lectures.routes'));
 app.use('/api/reservations', require('./routes/reservations.routes'));
 app.use('/api/stats', require('./routes/stats.routes'));
 app.use('/api/utilisateurs', require('./routes/utilisateurs.routes'));
+app.use('/api/tableau', require('./routes/tableau.routes'));
 app.use('/api/moi', require('./routes/moi.routes'));
-
 // Routes de l'application mobile (scan des cartes, visites du jour)
 app.use('/api/mobile', require('./routes/mobile.routes'));
 app.use(introuvable);

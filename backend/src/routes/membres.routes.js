@@ -88,6 +88,21 @@ router.get('/qr/:code', lectureSeule, asyncHandler(async (req, res) => {
   res.json(rows[0]);
 }));
 
+router.get('/cache', lectureSeule, asyncHandler(async (req, res) => {
+  const { rows } = await query(
+    `SELECT qr_code AS code_qr, nom, prenom, status_compte AS statut FROM membre WHERE qr_code IS NOT NULL ORDER BY id_membre`
+  );
+  res.json(rows);
+}));
+
+router.get('/qr/:code', lectureSeule, asyncHandler(async (req, res) => {
+  const { rows } = await query(
+    `SELECT id_membre, nom, prenom, num_adhesion, qr_code AS code_qr, status_compte AS statut
+       FROM membre WHERE qr_code = $1 OR UPPER(num_adhesion) = UPPER($1)`, [req.params.code]);
+  if (!rows[0]) throw new HttpError(404, 'Aucun membre ne correspond à ce code.');
+  res.json(rows[0]);
+}));
+
 /** GET /:id : fiche d'un membre avec visites, lectures et paiements (cahier IV.1 "historique"). */
 router.get('/:id(\\d+)', gestion, asyncHandler(async (req, res) => {
   const { rows } = await query(`SELECT m.*, ${SQL_COTISATION} FROM membre m WHERE m.id_membre = $1`, [req.params.id]);

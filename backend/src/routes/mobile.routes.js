@@ -112,8 +112,8 @@ router.post('/visites', agents, asyncHandler(async (req, res) => {
     if (present.rowCount) return res.json({ deja_present: true, membre: identite });
 
     const ins = await query(
-      `INSERT INTO visite (id_membre, date_visite, heure_entree, uid_mobile)
-       VALUES ($1, $2::date, $3::time, $4)
+      `INSERT INTO visite (id_membre, date_visite, heure_entree, mode_pointage, uid_mobile)
+       VALUES ($1, $2::date, $3::time, 'Mobile', $4)
        ON CONFLICT (uid_mobile) DO NOTHING
        RETURNING id_membre`,
       [membre.id_membre, d, t, uid]

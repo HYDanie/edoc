@@ -1,6 +1,6 @@
 // ============================================================
 // modules/LecturesVisites.jsx — Le travail quotidien du bibliothécaire
-//   Onglet 1 : Pointage à l'entrée (QR / n° d'adhésion / visiteur) + visites du jour
+//   Onglet 1 : Pointage à l'entrée + visites du jour (bouton « Terminer » à côté de chaque présent)
 //   Onglet 2 : Lectures sur place (démarrer / terminer)
 //   Onglet 3 : Réservations des membres
 // ============================================================
@@ -31,6 +31,18 @@ function Pointage() {
   const agir = useAction();
   const visites = useApi('/visites');
   const apercu = useApi('/stats/apercu');
+
+  // Bouton « Terminer » : la personne repart (avec ou sans lecture). On enregistre sa sortie.
+  const terminerVisite = async (v) => {
+    const nom = v.prenom ? `${v.prenom} ${v.nom}` : (v.pseudo_identifiant || 'ce visiteur');
+    const message = v.livre
+      ? `${nom} lit encore « ${v.livre} ». Terminer la visite clôturera aussi sa lecture. Continuer ?`
+      : `Enregistrer la sortie de ${nom} ?`;
+    if (!window.confirm(message)) return;
+    if (await agir(() => http.put(`/visites/${v.id_vis}/terminer`), 'Visite terminée')) {
+      visites.reload(); apercu.reload();
+    }
+  };
 
   const pointer = async (e) => {
     e.preventDefault();
@@ -64,8 +76,15 @@ function Pointage() {
             <ul className="liste-simple">
               {visites.data.map((v) => (
                 <li key={v.id_vis}>
-                  <span>{v.prenom ? `${v.prenom} ${v.nom}` : (v.pseudo_identifiant || 'Visiteur')}<br /><span className="aide">{heure(v.heure_entree)} → {heure(v.heure_sortie)}</span></span>
-                  <Badge type={v.heure_sortie ? '' : 'info'}>{v.heure_sortie ? 'Sorti' : 'Présent'}</Badge>
+                  <span>
+                    {v.prenom ? `${v.prenom} ${v.nom}` : (v.pseudo_identifiant || 'Visiteur')}<br />
+                    <span className="aide">{heure(v.heure_entree)} → {heure(v.heure_sortie)}</span>
+                    {v.livre && <><br /><span className="aide">📖 {v.livre}</span></>}
+                  </span>
+                  <span className="actions">
+                    <Badge type={v.heure_sortie ? '' : 'info'}>{v.heure_sortie ? 'Sorti' : (v.livre ? 'En lecture' : 'Présent')}</Badge>
+                    {!v.heure_sortie && <button className="btn petit" onClick={() => terminerVisite(v)}>Terminer</button>}
+                  </span>
                 </li>
               ))}
             </ul>

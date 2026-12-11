@@ -30,6 +30,16 @@ async function genererNumAdhesion(client) {
 /** genererQrCode : texte unique encodé dans le QR de la carte d'adhérent. */
 const genererQrCode = () => 'QR-' + crypto.randomBytes(8).toString('hex').toUpperCase();
 
+/** "978-2-07-036822-8" -> "9782070368228" (ISBN stocké sans tirets ni espaces). */
+const normaliserIsbn = (v) => (txt(v) ? String(v).replace(/[\s-]/g, '').toUpperCase() : null);
+
+/** Un ISBN valide : 10 caractères (le dernier peut être X) ou 13 chiffres. */
+function verifierIsbn(isbn) {
+  if (!/^(\d{9}[\dX]|\d{13})$/.test(isbn || '')) {
+    throw new HttpError(400, 'ISBN invalide : 10 ou 13 chiffres (les tirets sont acceptés).');
+  }
+}
+
 /** Pagination : lit ?page= et ?limit= et calcule le décalage SQL (OFFSET). */
 function pagination(query, limiteMax = 100) {
   const limit = Math.min(Math.max(parseInt(query.limit, 10) || 20, 1), limiteMax);
@@ -51,4 +61,4 @@ const SQL_COTISATION = `
     WHERE t.id_membre = m.id_membre AND t.type = 'Cotisation' AND t.status = 'Validé') AS jours_restants
 `;
 
-module.exports = { txt, exiger, genererNumAdhesion, genererQrCode, pagination, SQL_COTISATION };
+module.exports = { txt, exiger, genererNumAdhesion, genererQrCode, pagination, SQL_COTISATION, normaliserIsbn, verifierIsbn };
